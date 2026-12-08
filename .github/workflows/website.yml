@@ -1,0 +1,137 @@
+name: Website CI/CD
+run-name: ${{ inputs.action }} · ${{ github.ref_name }} · ${{ github.actor }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      action:
+        description: Each mode includes the previous steps
+        type: choice
+        required: true
+        default: BUILD
+        options: [BUILD, IMAGE, PUBLISH, DEPLOY]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: website-lab
+  cancel-in-progress: false
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  build:
+    if: github.repository == 'antonbalog/website-demo' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    container: node:24-bookworm
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - name: Install dependencies
+        run: npm ci --include=dev
+      - name: Lint
+        run: npm run lint
+      - name: Build and package
+        run: |
+          npm run build
+          test -s dist/index.html
+          tar -czf website.tar.gz -C dist .
+          sha256sum website.tar.gz Dockerfile.runtime nginx.conf > SHA256SUMS
+      - uses: actions/upload-artifact@v7
+        with:
+          name: runtime
+          overwrite: true
+          retention-days: 7
+          if-no-files-found: error
+          path: |
+            website.tar.gz
+            Dockerfile.runtime
+            nginx.conf
+            SHA256SUMS
+
+  image:
+    needs: build
+    if: inputs.action != 'BUILD'
+    runs-on: [self-hosted, linux, x64, website-lab]
+    timeout-minutes: 12
+    outputs:
+      ref: ${{ steps.package.outputs.ref }}
+    steps:
+      - id: context
+        run: echo "dir=$(mktemp -d "$RUNNER_TEMP/website.XXXXXXXX")" >> "$GITHUB_OUTPUT"
+      - uses: actions/download-artifact@v8
+        with:
+          name: runtime
+          path: ${{ steps.context.outputs.dir }}
+      - id: package
+        working-directory: ${{ steps.context.outputs.dir }}
+        env:
+          MODE: ${{ inputs.action }}
+        run: |
+          sha256sum -c SHA256SUMS
+          mkdir dist
+          tar -xzf website.tar.gz -C dist
+          test -s dist/index.html
+          repo=website-demo
+          if [[ "$MODE" != IMAGE ]]; then repo="localhost:5001/$repo"; fi
+          tag="$repo:gha-$GITHUB_SHA-$GITHUB_RUN_NUMBER-$GITHUB_RUN_ATTEMPT"
+          docker build -f Dockerfile.runtime -t "$tag" .
+          echo "Image: $tag" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$MODE" != IMAGE ]]; then
+            docker push "$tag" | tee push.log
+            digest=$(awk '$2=="digest:" {print $3}' push.log | tail -1)
+            [[ "$digest" =~ ^sha256:[0-9a-f]{64}$ ]]
+            ref="$tag@$digest"
+            echo "ref=$ref" >> "$GITHUB_OUTPUT"
+            echo "Published: $ref" >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - if: always() && steps.context.outputs.dir != ''
+        env:
+          DIR: ${{ steps.context.outputs.dir }}
+        run: |
+          [[ "$DIR" == "$RUNNER_TEMP"/website.* ]]
+          rm -rf -- "$DIR"
+
+  deploy:
+    needs: image
+    if: inputs.action == 'DEPLOY'
+    runs-on: [self-hosted, linux, x64, website-lab]
+    timeout-minutes: 10
+    env:
+      IMAGE: ${{ needs.image.outputs.ref }}
+    steps:
+      - name: Wait for local approval, deploy and verify
+        run: |
+          [[ "$IMAGE" =~ ^localhost:5001/website-demo:gha-[0-9a-f]{40}-[0-9]+-[0-9]+@sha256:[0-9a-f]{64}$ ]]
+          umask 077
+          dir="$HOME/.config/ibm-website-actions"
+          mkdir -p "$dir"
+          gate="$dir/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          mkdir "$gate"
+          trap 'rm -rf -- "$gate"' EXIT
+          echo "$IMAGE" > "$gate/image"
+          echo "Approve within 5 minutes in a second WSL terminal:"
+          echo "bash ~/IBM-DevOps/github-runner/approve.sh $GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          echo "$IMAGE"
+          for i in {1..150}; do
+            if [[ -f "$gate/rejected" ]]; then echo "Rejected"; exit 1; fi
+            if [[ -f "$gate/config" ]]; then break; fi
+            sleep 2
+          done
+          test -s "$gate/config" || { echo "Approval timed out"; exit 1; }
+          export KUBECONFIG="$gate/config"
+          k=(kubectl --context website-lab -n website-lab)
+          "${k[@]}" set image deployment/website-demo website="$IMAGE"
+          "${k[@]}" rollout status deployment/website-demo --timeout=180s
+          actual=$("${k[@]}" get deployment website-demo -o 'jsonpath={.spec.template.spec.containers[?(@.name=="website")].image}')
+          [[ "$actual" == "$IMAGE" ]]
+          curl -fsS --noproxy '*' http://127.0.0.1:8083/ -o "$gate/index.html"
+          js=$(grep -oE '/assets/[A-Za-z0-9_.-]+\.js' "$gate/index.html" | head -1)
+          curl -fsS --noproxy '*' "http://127.0.0.1:8083$js" -o "$gate/app.js"
+          test -s "$gate/app.js"
+          echo "Deployed: $IMAGE" >> "$GITHUB_STEP_SUMMARY"
