@@ -1,0 +1,101 @@
+.logo {
+  position: fixed;
+  top: 2rem;
+  left: 2rem;
+  z-index: 10;
+  display: inline-flex;
+  align-items: center;
+  gap: 0;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 34px;
+  font-weight: 400;
+  line-height: 0.9;
+  letter-spacing: -0.02em;
+
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+@media (max-width: 1099px) {
+  .logo {
+    position: static;
+    margin: 32px 24px;
+  }
+}
+
+.logo {
+  --logo-cycle: 4s;
+  --logo-stagger: 45ms;
+
+  /* BALOG: yellow on black in light mode, black on yellow in dark mode */
+  --logo-word-2-background: #111111;
+  --logo-word-2-color: var(--accent-color);
+}
+
+:root[data-theme='dark'] .logo {
+  --logo-word-2-background: var(--accent-color);
+  --logo-word-2-color: var(--accent-text-color);
+}
+
+.logo-word-1 {
+  background-color: var(--page-background);
+  color: var(--text-color);
+}
+
+.logo-word-2 {
+  background-color: var(--logo-word-2-background);
+  color: var(--logo-word-2-color);
+}
+
+/* A little extra background after the final G */
+.logo-word-2:last-child {
+  padding-right: 1px;
+}
+
+.logo-letter {
+  display: block;
+  height: 0.9em;
+  overflow: hidden;
+}
+
+.logo-letter__track {
+  display: flex;
+  flex-direction: column;
+
+  animation: logo-roll-up var(--logo-cycle) cubic-bezier(0.76, 0, 0.24, 1) infinite;
+
+  animation-delay: calc(var(--letter-index) * var(--logo-stagger));
+}
+
+.logo-letter__track>span {
+  display: block;
+  flex-shrink: 0;
+  height: 0.9em;
+  line-height: 0.9;
+
+  /* Bebas Neue sits high in its line box (0.05em above the caps, 0.15em below).
+     Shift it down so the space above and below the letters is equal. */
+  position: relative;
+  top: 0.05em;
+}
+
+@keyframes logo-roll-up {
+
+  0%,
+  75% {
+    transform: translateY(0);
+  }
+
+  90%,
+  100% {
+    transform: translateY(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-letter__track {
+    animation: none;
+    transform: none;
+  }
+}

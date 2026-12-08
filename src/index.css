@@ -1,0 +1,74 @@
+:root {
+  color-scheme: light;
+  --page-background: #ffffff;
+  --text-color: #111111;
+  --accent-color: #f5f5b8;
+  --accent-text-color: #111111;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --page-background: #111111;
+  --text-color: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html {
+  scrollbar-width: none;
+}
+
+html::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background-color: var(--page-background);
+  color: var(--text-color);
+  font-family: 'Anton', sans-serif;
+}
+
+@media (max-width: 1099px) {
+  /* Stacked layout: services on the left, theme switcher mirrored on the right */
+  .app {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    grid-template-areas:
+      'logo logo'
+      'intro intro'
+      'services theme'
+      'main main'
+      'footer footer';
+  }
+
+  .logo {
+    grid-area: logo;
+    justify-self: start;
+  }
+
+  .intro {
+    grid-area: intro;
+  }
+
+  .services {
+    grid-area: services;
+  }
+
+  .theme-switcher {
+    grid-area: theme;
+  }
+
+  /* Each page's <main> content spans the full width */
+  .service-detail,
+  .contact-page {
+    grid-area: main;
+  }
+
+  .site-footer {
+    grid-area: footer;
+  }
+}

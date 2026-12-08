@@ -1,0 +1,449 @@
+.contact-page {
+  min-height: 100vh;
+  padding: 120px 160px 96px;
+
+  color: var(--text-color);
+  background-color: var(--page-background);
+}
+
+.contact-page__content {
+  width: 100%;
+  max-width: 640px;
+  margin-inline: auto;
+}
+
+.contact-page__title {
+  margin: 0 0 64px;
+
+  font-family: 'Anton', sans-serif;
+  font-size: 112px;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+}
+
+/* The photo blends into a yellow block: its light studio background becomes the accent colour. */
+.contact-page__photo {
+  margin-bottom: 64px;
+
+  background-color: var(--accent-color);
+  isolation: isolate;
+}
+
+.contact-page__image {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 3 / 4;
+  object-fit: cover;
+
+  /* Brighten the grey backdrop to near-white first, so multiply turns it into the accent colour. */
+  filter: brightness(1.15);
+  mix-blend-mode: multiply;
+}
+
+.contact-page__header {
+  margin-bottom: 40px;
+}
+
+.contact-page__heading {
+  margin: 0 0 20px;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.contact-page__intro,
+.contact-form {
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+}
+
+.contact-page__intro {
+  max-width: 480px;
+  margin: 0;
+
+  text-transform: uppercase;
+}
+
+.contact-form {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.contact-form__row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+}
+
+.contact-form__field {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.contact-form__field>span,
+.contact-form__group legend {
+  text-transform: uppercase;
+}
+
+.contact-form__field input,
+.contact-form__field textarea {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 12px 16px;
+
+  border: 0;
+  border-radius: 0;
+
+  font: inherit;
+  letter-spacing: inherit;
+  /* Black text on the yellow fill in both themes, like the selected option buttons */
+  color: var(--accent-text-color);
+  caret-color: var(--accent-text-color);
+  background-color: var(--accent-color);
+}
+
+/* Keep the yellow when the browser autofills a field (Chrome would paint it light blue) */
+.contact-form__field input:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px var(--accent-color) inset;
+  -webkit-text-fill-color: var(--accent-text-color);
+}
+
+.contact-form__field input {
+  min-height: 48px;
+}
+
+.contact-form__field textarea {
+  min-height: 144px;
+  resize: vertical;
+}
+
+.contact-form__field input:focus-visible,
+.contact-form__field textarea:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+.contact-form__group {
+  min-width: 0;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.contact-form__group legend {
+  margin-bottom: 12px;
+  padding: 0;
+
+  font-weight: 700;
+}
+
+/* Options look like the services menu: a vertical list with a square next to the chosen items */
+.contact-form__choices {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+}
+
+.contact-form__choice {
+  position: relative;
+  cursor: pointer;
+}
+
+/* Keep native inputs accessible while styling their labels. */
+.contact-form__choice input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.contact-form__choice span {
+  position: relative;
+  display: block;
+  padding-left: 16px;
+
+  text-transform: uppercase;
+}
+
+/* Multiple choice: each ticked option shows its own square (it doesn't move) */
+.contact-form__choice span::before {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 0;
+
+  width: 8px;
+  height: 8px;
+  background-color: var(--text-color);
+  transform: translateY(-50%);
+  opacity: 0;
+
+  transition: opacity 150ms ease;
+}
+
+.contact-form__choice input[type='checkbox']:checked + span::before {
+  opacity: 1;
+}
+
+/* Single choice: one shared square slides to the chosen option (useSlidingIndicator) */
+.contact-form__choices--single .contact-form__choice span::before {
+  display: none;
+}
+
+.contact-form__indicator {
+  position: absolute;
+  top: 0;
+  left: 0;
+
+  width: 8px;
+  height: 8px;
+  background-color: var(--text-color);
+  pointer-events: none;
+
+  transition:
+    transform 400ms cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 150ms ease;
+}
+
+.contact-form__choice input:focus-visible + span {
+  outline: 1px solid currentColor;
+  outline-offset: 4px;
+}
+
+.contact-form__footer {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.contact-form__submit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  padding: 0;
+
+  border: 0;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+
+  color: var(--text-color);
+  background-color: transparent;
+  cursor: pointer;
+}
+
+.contact-form__submit:disabled {
+  cursor: not-allowed;
+}
+
+.contact-form__submit:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+.contact-form__note {
+  margin: 0;
+  font-size: 12px;
+}
+
+@media (max-width: 1099px) {
+  .contact-page {
+    min-height: auto;
+    padding: 48px 24px;
+  }
+
+  .contact-page__title {
+    margin-bottom: 40px;
+    font-size: 72px;
+  }
+
+  .contact-page__photo {
+    margin-bottom: 40px;
+  }
+}
+
+@media (max-width: 479px) {
+  .contact-page__title {
+    font-size: 48px;
+  }
+
+  .contact-form__row {
+    grid-template-columns: 1fr;
+    gap: 32px;
+  }
+
+  /* Same touch-friendly height as the services menu on small phones */
+  .contact-form__choice span {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-form__choice span::before,
+  .contact-form__indicator {
+    transition: none;
+  }
+}
+
+.contact-faq {
+  margin-top: 80px;
+}
+
+.contact-faq__title {
+  margin: 0 0 32px;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.contact-faq__item {
+  border-bottom: 1px solid currentColor;
+}
+
+.contact-faq__item:first-child {
+  border-top: 1px solid currentColor;
+}
+
+.contact-faq__question-heading {
+  margin: 0;
+}
+
+.contact-faq__question {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  width: 100%;
+  padding: 24px 0;
+
+  border: 0;
+  background: transparent;
+  color: inherit;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px;
+  font-weight: 400;
+  line-height: 1.2;
+  text-align: left;
+
+  cursor: pointer;
+}
+
+.contact-faq__question:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+}
+
+/* No yellow square; the + uses the text colour so it works in both themes */
+.contact-faq__icon {
+  position: relative;
+  display: block;
+  flex: 0 0 24px;
+  width: 24px;
+  height: 24px;
+
+  color: var(--text-color);
+
+  transition: transform 700ms cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+.contact-faq__icon::before,
+.contact-faq__icon::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+
+  width: 10px;
+  height: 2px;
+  background-color: currentColor;
+
+  transform: translate(-50%, -50%);
+}
+
+.contact-faq__icon::after {
+  transform: translate(-50%, -50%) rotate(90deg);
+}
+
+/* + turns into × when a question opens */
+.contact-faq__item.is-open .contact-faq__icon {
+  transform: rotate(45deg);
+}
+
+/* Animate between collapsed and natural content height (works in every browser).
+   Even ease-in-out, so the line below visibly travels instead of jumping. */
+.contact-faq__panel {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+
+  transition:
+    grid-template-rows 700ms cubic-bezier(0.65, 0, 0.35, 1),
+    opacity 700ms ease;
+}
+
+.contact-faq__item.is-open .contact-faq__panel {
+  grid-template-rows: 1fr;
+  opacity: 1;
+}
+
+.contact-faq__panel-inner {
+  min-height: 0;
+  overflow: hidden;
+}
+
+.contact-faq__answer {
+  margin: 0;
+  padding: 0 48px 24px 0;
+
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 479px) {
+  .contact-faq {
+    margin-top: 56px;
+  }
+
+  .contact-faq__answer {
+    padding-right: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-faq__panel,
+  .contact-faq__icon {
+    transition: none;
+  }
+}

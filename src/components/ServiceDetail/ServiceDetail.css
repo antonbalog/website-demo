@@ -1,0 +1,123 @@
+.service-detail {
+  display: flex;
+  justify-content: flex-start;
+  align-items: flex-start;
+
+  min-height: 100vh;
+  /* Same 640px column position as the contact page, but never closer than 344px
+     to the left edge, so it stays clear of the fixed services menu and intro. */
+  padding: 120px 32px 96px max(344px, calc(50vw - 320px));
+
+  color: var(--text-color);
+  background-color: var(--page-background);
+}
+
+.service-detail__content {
+  width: 100%;
+  max-width: 640px;
+  min-width: 0;
+}
+
+/* Main title (same scale as the contact page title) */
+.service-detail__title {
+  margin: 0 0 64px;
+
+  font-family: 'Anton', sans-serif;
+  font-size: 112px;
+  font-weight: 400;
+  line-height: 0.95;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+
+  overflow-wrap: normal;
+  word-break: normal;
+}
+
+/* Introduction */
+.service-detail__summary {
+  margin: 0;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 26px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+/* Content sections, divided by thin lines like the contact FAQ */
+.service-detail__section {
+  margin-top: 48px;
+  padding-top: 24px;
+  border-top: 1px solid currentColor;
+}
+
+.service-detail__section h3 {
+  margin: 0 0 20px;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.service-detail__section p {
+  margin: 0;
+
+  font-family: 'Geist Mono', monospace;
+  font-size: 14px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+.service-detail__section p+p {
+  margin-top: 20px;
+}
+
+/* Contact link, styled like the contact form's submit button */
+.service-detail__cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 48px;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+  text-decoration: none;
+
+  color: var(--text-color);
+}
+
+.service-detail__cta:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+/* Stacked layout */
+@media (max-width: 1099px) {
+  .service-detail {
+    min-height: auto;
+    padding: 48px 24px;
+  }
+
+  .service-detail__title {
+    margin-bottom: 40px;
+    font-size: 72px;
+  }
+}
+
+/* Small phones */
+@media (max-width: 479px) {
+  .service-detail__title {
+    font-size: 48px;
+  }
+}

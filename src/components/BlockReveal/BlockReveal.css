@@ -1,0 +1,73 @@
+/* The element being revealed */
+.block-reveal-host {
+  position: relative;
+  isolation: isolate;
+}
+
+/* Fixed-size yellow tile overlay */
+.block-reveal {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+
+  display: grid;
+  grid-template-columns:
+    repeat(var(--tile-columns), var(--tile-size));
+  grid-auto-rows: var(--tile-size);
+  align-content: start;
+  justify-content: start;
+  gap: 0;
+
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Two phases: each tile pops in at --tile-in, then pops out at --tile-out.
+   Tiles start hidden; each animation only holds its value from its delay onward (fill: forwards),
+   and they change different properties, so they don't override each other. */
+.block-reveal__tile {
+  opacity: 0;
+  background-color: var(--accent-color);
+
+  animation:
+    block-reveal-tile-in 1ms var(--tile-in) forwards,
+    block-reveal-tile-out 1ms var(--tile-out) forwards;
+}
+
+@keyframes block-reveal-tile-in {
+  from,
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes block-reveal-tile-out {
+  from,
+  to {
+    scale: 0;
+  }
+}
+
+/* Hold the content hidden while the tiles fill in (FILL_MS in the JSX). data-revealing is set once
+   by BlockReveal and removed for good when the reveal ends or keyboard focus enters, so this can
+   never restart. With reduced motion the content is visible right away. */
+.block-reveal-host[data-revealing] > :not(.block-reveal) {
+  animation: block-reveal-hold 400ms;
+}
+
+@keyframes block-reveal-hold {
+  from,
+  to {
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .block-reveal {
+    display: none;
+  }
+
+  .block-reveal-host[data-revealing] > :not(.block-reveal) {
+    animation: none;
+  }
+}

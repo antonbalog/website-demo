@@ -1,0 +1,66 @@
+/* Matches the contact page: Bebas heading, mono intro, text button like "Send inquiry" */
+.booking {
+  margin-bottom: 64px;
+}
+
+.booking__heading {
+  margin: 0 0 20px;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1.2;
+}
+
+.booking__intro,
+.booking__note {
+  margin: 0;
+
+  font-family: 'Geist Mono', monospace;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+}
+
+.booking__intro {
+  font-size: 14px;
+  text-transform: uppercase;
+}
+
+.booking__button {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 56px;
+  margin-top: 12px;
+  padding: 0;
+
+  border: 0;
+  background-color: transparent;
+
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 24px;
+  font-weight: 400;
+  line-height: 1;
+  text-transform: uppercase;
+
+  color: var(--text-color);
+  cursor: pointer;
+}
+
+.booking__button:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+.booking__note {
+  font-size: 12px;
+}
+
+.booking__calendar {
+  display: block;
+  width: 100%;
+  margin-top: 24px;
+
+  border: 0;
+}

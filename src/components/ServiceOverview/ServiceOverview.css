@@ -1,0 +1,60 @@
+/* Same 640px column as the service text, so the reveal covers the same area */
+.service-overview {
+  width: 100%;
+  max-width: 640px;
+
+  /* Light mode: dark titles; hover only rolls the letters, the colour stays the same */
+  --overview-color: var(--text-color);
+  --overview-hover-color: var(--text-color);
+
+  /* Long words: a slightly shorter stagger than the 45ms default */
+  --rolling-stagger: 30ms;
+}
+
+/* Dark mode: white titles that roll to yellow on hover */
+:root[data-theme='dark'] .service-overview {
+  --overview-color: var(--text-color);
+  --overview-hover-color: var(--accent-color);
+}
+
+.service-overview__list {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  list-style: none;
+}
+
+.service-overview__button {
+  display: flex;
+  padding: 0;
+  border: 0;
+  background: transparent;
+
+  font-family: 'Anton', sans-serif;
+  font-size: 112px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  text-transform: uppercase;
+
+  color: var(--overview-color);
+  cursor: pointer;
+}
+
+.service-overview__button:focus-visible {
+  outline: 2px solid var(--text-color);
+  outline-offset: 4px;
+}
+
+/* Hover roll comes from RollingLetters.css; the second copy of each letter (the one that
+   rolls in) carries the hover colour */
+.service-overview .rolling-letter__track > span:last-child {
+  color: var(--overview-hover-color);
+}
+/* Stacked layout: the services menu right above already lists the same names */
+@media (max-width: 1099px) {
+  .service-overview {
+    display: none;
+  }
+}

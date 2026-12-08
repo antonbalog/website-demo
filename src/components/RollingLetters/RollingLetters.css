@@ -1,0 +1,42 @@
+/* Shared hover roll: use <RollingLetters classPrefix="rolling" /> inside an element with class "rolling-hover".
+   Tune the stagger per place with --rolling-stagger (default 45ms, same as the logo). */
+.rolling-text {
+  display: inline-flex;
+}
+
+.rolling-letter {
+  display: block;
+  height: 1em;
+  overflow: hidden;
+}
+
+.rolling-letter__track {
+  display: flex;
+  flex-direction: column;
+
+  transition: transform 600ms cubic-bezier(0.76, 0, 0.24, 1);
+  transition-delay: calc(var(--letter-index) * var(--rolling-stagger, 45ms));
+}
+
+.rolling-letter__track > span {
+  display: block;
+  flex-shrink: 0;
+  height: 1em;
+}
+
+/* Only on devices with a real hover (avoids a stuck state after a tap), plus keyboard focus */
+@media (hover: hover) {
+  .rolling-hover:hover .rolling-letter__track {
+    transform: translateY(-50%);
+  }
+}
+
+.rolling-hover:focus-visible .rolling-letter__track {
+  transform: translateY(-50%);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .rolling-letter__track {
+    transition: none;
+  }
+}

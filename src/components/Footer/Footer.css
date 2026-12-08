@@ -1,0 +1,25 @@
+/* Same 640px column and side padding as the contact page */
+.site-footer {
+  padding: 0 160px 48px;
+
+  color: var(--text-color);
+  background-color: var(--page-background);
+}
+
+.site-footer__content {
+  max-width: 640px;
+  margin: 0 auto;
+
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.6;
+  letter-spacing: -0.03em;
+  text-transform: uppercase;
+}
+
+@media (max-width: 1099px) {
+  .site-footer {
+    padding: 0 24px 32px;
+  }
+}
