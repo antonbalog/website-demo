@@ -1,6 +1,7 @@
 :root {
   color-scheme: light;
-  --page-background: #ffffff;
+  /* --page-background: #ffffff; */
+  --page-background: ##ff616b;
   --text-color: #111111;
   --accent-color: #f5f5b8;
   --accent-text-color: #111111;
@@ -33,6 +34,7 @@ body {
 }
 
 @media (max-width: 1099px) {
+
   /* Stacked layout: services on the left, theme switcher mirrored on the right */
   .app {
     display: grid;
